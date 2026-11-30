@@ -1,0 +1,103 @@
+# ==============================================================================
+# LibreChat Configuration Template for 2enAI-Suite
+# Copy to `librechat.yaml` before running `docker compose up -d`.
+# ==============================================================================
+version: 1.2.1
+
+actions:
+  allowedDomains:
+    - "host.docker.internal"
+    - "127.0.0.1"
+    - "localhost"
+  allowedAddresses:
+    - "host.docker.internal:8000"
+    - "host.docker.internal:11434"
+    - "127.0.0.1:8000"
+    - "127.0.0.1:11434"
+
+endpoints:
+  allowedAddresses:
+    - "host.docker.internal:11434"
+    - "host.docker.internal:8000"
+    - "127.0.0.1:11434"
+  agents:
+    disableBuilder: false
+    capabilities: ["actions", "tools"]
+  custom:
+    - name: "Ollama"
+      apiKey: "ollama"
+      baseURL: "http://host.docker.internal:11434/v1"
+      models:
+        default: ["qwen3:4b-instruct-2507-q4_K_M", "qwen2.5:3b"]
+        fetch: false
+      titleConvo: true
+      titleModel: "qwen3:4b-instruct-2507-q4_K_M"
+      modelDisplayLabel: "Ollama (Qwen 3 4B Instruct)"
+      addParams:
+        num_ctx: 4096
+        options:
+          num_ctx: 4096
+          num_gpu: 99
+      tokenConfig:
+        "qwen3:4b-instruct-2507-q4_K_M":
+          prompt: 0
+          completion: 0
+          context: 4096
+        "qwen2.5:3b":
+          prompt: 0
+          completion: 0
+          context: 4096
+
+fileConfig:
+  defaultLLMDeliveryPath:
+    overrides:
+      "audio/*": "none"
+      "video/*": "none"
+      "text/*": "none"
+  endpoints:
+    default:
+      defaultLLMDeliveryPath:
+        overrides:
+          "audio/*": "none"
+          "video/*": "none"
+          "text/*": "none"
+      fileLimit: 10
+      fileSizeLimit: 200
+      totalSizeLimit: 500
+      supportedMimeTypes:
+        - "text/.*"
+        - "audio/.*"
+        - "video/.*"
+        - "application/.*"
+        - "image/.*"
+    agents:
+      defaultLLMDeliveryPath:
+        overrides:
+          "audio/*": "none"
+          "video/*": "none"
+          "text/*": "none"
+      fileLimit: 10
+      fileSizeLimit: 200
+      totalSizeLimit: 500
+      supportedMimeTypes:
+        - "text/.*"
+        - "audio/.*"
+        - "video/.*"
+        - "application/.*"
+        - "image/.*"
+    custom:
+      defaultLLMDeliveryPath:
+        overrides:
+          "audio/*": "none"
+          "video/*": "none"
+          "text/*": "none"
+      fileLimit: 10
+      fileSizeLimit: 200
+      totalSizeLimit: 500
+      supportedMimeTypes:
+        - "text/.*"
+        - "audio/.*"
+        - "video/.*"
+        - "application/.*"
+        - "image/.*"
+  serverFileSizeLimit: 200

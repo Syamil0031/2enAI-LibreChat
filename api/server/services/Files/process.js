@@ -874,12 +874,8 @@ const processAgentFileUpload = async ({ req, res, metadata, sseStream }) => {
     agentTools: await filterEnabledConsumers(req, metadata.agentTools, toolRoleGrants),
     hasAgent: agent_id != null,
     isMessageAttachment: messageAttachment,
-    /* A message attachment can acquire a file-tool consumer later in the same draft or
-     * on a later turn. This deliberately includes saved agents whose persisted tools are
-     * empty: skills and per-turn tool selection are not represented by agent.tools.
-     * Audio has no deferred file-tool contract and still requires STT. Permanent agent
-     * uploads must be filed under a durable resource before returning. */
-    allowUnknownMessageConsumer: messageAttachment && !file.mimetype.startsWith('audio/'),
+    /* Allow message attachments for custom tools and actions to consume */
+    allowUnknownMessageConsumer: messageAttachment,
     contextEnabled,
   });
 

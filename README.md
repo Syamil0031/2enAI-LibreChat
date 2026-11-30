@@ -48,6 +48,61 @@
   </a>
 </p>
 
+---
+
+## 🧩 2enAI-Suite Submenu & Integration Guide (DevOps)
+
+This customized LibreChat deployment serves as the frontend UI for the **[`2enAI-Suite`](https://github.com/Syamil0031/2enAI-Suite)** local AI backend (FastAPI + 6 Rust PyO3 crates + faster-whisper + Ollama `qwen3:4b-instruct-2507-q4_K_M` + Nextcloud WebDAV).
+
+### 1. Overview & Companion Repository
+* **Companion Backend Repository:** [`https://github.com/Syamil0031/2enAI-Suite`](https://github.com/Syamil0031/2enAI-Suite)
+* **What This Customization Adds:**
+  * **A2UI Interactive Canvas & Submenu (`client-a2ui-index.html`):** Injects `http://localhost:8000/static/a2ui-canvas.js` into the LibreChat web shell to provide the interactive side-panel submenu for reviewing/editing WebVTT (`.vtt`) timestamps, playing back source audio, saving transcripts directly to Nextcloud, and triggering Meeting Minutes PDF/DOCX exports.
+  * **Audio/Video Attachment Support (`api/server/services/Files/process.js`):** Allows `audio/*`, `video/*`, and `text/*` message attachments to be saved to `uploads/` and consumed by `2enAI-Suite` OpenAPI Agent actions (`transcribe_audio_to_vtt` and `process_meeting_file`).
+
+### 2. Configuration & Environment Variables
+1. **Copy the `2enAI-Suite` Configuration Templates:**
+   Since `librechat.yaml` and `docker-compose.override.yaml` are gitignored, copy the tracked templates first:
+   ```bash
+   cp librechat.2enai.example.yaml librechat.yaml
+   cp docker-compose.override.2enai.example.yaml docker-compose.override.yaml
+   ```
+   * **`librechat.yaml`** (from [`librechat.2enai.example.yaml`](librechat.2enai.example.yaml)) allowlists `host.docker.internal:8000` / `:11434` (use `127.0.0.1:8000` on bare metal), configures the local **Ollama** (`qwen3:4b-instruct-2507-q4_K_M`) endpoint + **Agents** (`actions`, `tools`), and sets `fileConfig` (`serverFileSizeLimit: 200`, `defaultLLMDeliveryPath.overrides` = `"none"` for `audio/*`, `video/*`, `text/*`).
+   * **`docker-compose.override.yaml`** (from [`docker-compose.override.2enai.example.yaml`](docker-compose.override.2enai.example.yaml)) bind-mounts `./librechat.yaml`, `./api/server/services/Files/process.js`, `./api/server/routes/files/files.js`, and `./client-a2ui-index.html` into the `api` container (`/app/client/dist/index.html`).
+2. **`.env` & Shared Storage Mapping (Safe Placeholders):**
+   * Copy `.env.example` to `.env` and set your own `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CREDS_KEY`, `CREDS_IV`, and `MONGO_URI` (never commit `.env`).
+   * On the **`2enAI-Suite`** side (`ai-service/.env`), point to LibreChat's uploads directory and MongoDB container so `{"file_name": "recent"}` resolves the latest attached file:
+     ```ini
+     LIBRECHAT_UPLOADS_DIR=/path/to/LibreChat/uploads
+     LIBRECHAT_MONGO_SYNC=1
+     LIBRECHAT_MONGO_CONTAINER=chat-mongodb
+     LIBRECHAT_MONGO_DB=LibreChat
+     PUBLIC_BASE_URL=http://localhost:8000
+     ```
+
+### 3. Modified & Custom Files Summary
+| File | Status | Purpose |
+| :--- | :--- | :--- |
+| `api/server/services/Files/process.js` | Modified | Sets `allowUnknownMessageConsumer: messageAttachment` so audio/video/VTT attachments can be passed to `2enAI-Suite` OpenAPI Agent tools. |
+| `client-a2ui-index.html` | Added | Custom built HTML shell injecting `<script type="module" src="http://localhost:8000/static/a2ui-canvas.js"></script>` for the A2UI Canvas submenu. |
+| `librechat.2enai.example.yaml` | Added (Template) | Copy to `librechat.yaml`. Allowlists `host.docker.internal:8000` & `:11434`, configures Ollama + Agents, and sets `fileConfig` overrides for `audio/*`, `video/*`, `text/*`. |
+| `docker-compose.override.2enai.example.yaml` | Added (Template) | Copy to `docker-compose.override.yaml`. Bind-mounts the customized files above into the LibreChat `api` Docker container. |
+
+### 4. How to Run & Verify
+```bash
+# 1. Ensure 2enAI-Suite (port 8000) and Ollama (port 11434) are running on the host
+curl -s http://localhost:8000/health
+
+# 2. Start LibreChat with the override mounts
+docker compose up -d
+
+# 3. Verify LibreChat UI & A2UI submenu script injection
+curl -s http://localhost:3080 | grep "a2ui-canvas.js"
+```
+Open `http://localhost:3080`, attach a `.wav`/`.mp3` or `.vtt` file to the **Audio to VTT** or **VTT to Meeting Minutes PDF** agent, and verify the A2UI Canvas side panel opens and communicates with `http://localhost:8000`.
+
+---
+
 ## 🚀 What's New in v0.8.8
 
 - **Agent Management API (beta):** Create, discover, update, and delete Agents; manage Agent files and Skills; and authenticate machine clients through deployment-bound OIDC identities while preserving existing role and Agent access controls. Public OpenAPI and Swagger UI cover inference, events, Agent management, and Skill management.

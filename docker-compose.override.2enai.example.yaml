@@ -1,0 +1,19 @@
+# ==============================================================================
+# Docker Compose Override Template for 2enAI-Suite
+# Copy to `docker-compose.override.yaml` before running `docker compose up -d`.
+# ==============================================================================
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ./librechat.yaml
+        target: /app/librechat.yaml
+      - type: bind
+        source: ./api/server/services/Files/process.js
+        target: /app/api/server/services/Files/process.js
+      - type: bind
+        source: ./api/server/routes/files/files.js
+        target: /app/api/server/routes/files/files.js
+      - type: bind
+        source: ./client-a2ui-index.html
+        target: /app/client/dist/index.html
