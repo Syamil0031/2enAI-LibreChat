@@ -52,12 +52,12 @@
 
 ## 🧩 2enAI-Suite Submenu & Integration Guide (DevOps)
 
-This customized LibreChat deployment serves as the frontend UI for the **[`2enAI-Suite`](https://github.com/Syamil0031/2enAI-Suite)** local AI backend (FastAPI + 6 Rust PyO3 crates + faster-whisper + Ollama `qwen3:4b-instruct-2507-q4_K_M` + Nextcloud WebDAV).
+This customized LibreChat deployment serves as the frontend UI for the **[`2enAI-Suite`](https://github.com/Syamil0031/2enAI-Suite)** local AI backend (FastAPI + 6 Rust PyO3 crates + faster-whisper / external `asr-api` + Ollama `qwen3:4b-instruct-2507-q4_K_M` + Nextcloud WebDAV & RAG).
 
 ### 1. Overview & Companion Repository
 * **Companion Backend Repository:** [`https://github.com/Syamil0031/2enAI-Suite`](https://github.com/Syamil0031/2enAI-Suite)
 * **What This Customization Adds:**
-  * **A2UI Interactive Canvas & Submenu (`client-a2ui-index.html`):** Injects `http://localhost:8000/static/a2ui-canvas.js` into the LibreChat web shell to provide the interactive side-panel submenu for reviewing/editing WebVTT (`.vtt`) timestamps, playing back source audio, saving transcripts directly to Nextcloud, and triggering Meeting Minutes PDF/DOCX exports.
+  * **A2UI Interactive Canvas & Submenu (`client-a2ui-index.html`):** Injects `http://localhost:8000/static/a2ui-canvas.js` into the LibreChat web shell to provide the bilingual (`EN | BM`) interactive side-panel submenu for reviewing/editing WebVTT (`.vtt`) timestamps (with waveform audio playback, accurate audio duration sync, inline timestamp nudging, real-time cue overlap/range warnings, and undo), saving transcripts directly to Nextcloud, and triggering Meeting Minutes PDF/DOCX exports.
   * **Audio/Video Attachment Support (`api/server/services/Files/process.js`):** Allows `audio/*`, `video/*`, and `text/*` message attachments to be saved to `uploads/` and consumed by `2enAI-Suite` OpenAPI Agent actions (`transcribe_audio_to_vtt` and `process_meeting_file`).
 
 ### 2. Configuration & Environment Variables
